@@ -1,4 +1,5 @@
-streamlit
-fastf1
-matplotlib
-pandas
+streamlit>=1.30
+fastf1>=3.4,<4
+matplotlib>=3.8
+pandas>=2.0
+numpy>=1.26

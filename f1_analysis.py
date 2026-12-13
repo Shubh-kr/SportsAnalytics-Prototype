@@ -63,8 +63,9 @@ gp = st.sidebar.selectbox("Grand Prix", ["Monaco", "Bahrain", "Silverstone", "Mo
 session_type = st.sidebar.radio("Session", ["Q", "R"], format_func=lambda x: "Qualifying" if x == "Q" else "Race")
 
 col1, col2 = st.sidebar.columns(2)
-d1 = col1.text_input("Driver 1", "VER")
-d2 = col2.text_input("Driver 2", "LEC")
+# Driver codes are matched in upper case (e.g. "ver" -> "VER")
+d1 = col1.text_input("Driver 1", "VER").strip().upper()
+d2 = col2.text_input("Driver 2", "LEC").strip().upper()
 
 # 5. Main Analysis
 st.title(f"🏁 {year} {gp} - Data Deep Dive")
@@ -81,6 +82,14 @@ if st.sidebar.button("Analyze Telemetry"):
             laps = session.laps.pick_drivers([d1, d2])
             d1_lap = laps.pick_drivers(d1).pick_fastest()
             d2_lap = laps.pick_drivers(d2).pick_fastest()
+
+            # pick_fastest() returns None when a driver has no timed lap
+            missing = [d for d, lap in ((d1, d1_lap), (d2, d2_lap)) if lap is None]
+            if missing:
+                raise ValueError(
+                    f"No timed lap found for {', '.join(missing)} in this session. "
+                    "Check the three-letter driver code and that they took part."
+                )
             
             # --- TAB LAYOUT (New!) ---
             # We split the analysis into two tabs: "Traces" and "Track Map"
@@ -124,7 +133,7 @@ if st.sidebar.button("Analyze Telemetry"):
 
             with tab2:
                 st.header(f"Track Speed Heatmap ({d1})")
-                st.write("Warmer colors (Yellow/Red) = Higher Speed. Cooler colors (Purple) = Slower.")
+                st.write("Brighter colors (yellow) = higher speed. Darker colors (purple) = slower.")
                 # We only plot the map for the winner/Driver 1 to save memory
                 fig_map = plot_speed_map(d1_lap, d1)
                 st.pyplot(fig_map)
