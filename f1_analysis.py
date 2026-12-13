@@ -11,6 +11,16 @@ import os
 # 1. Page Config
 st.set_page_config(page_title="F1 Telemetry Analyst", layout="wide")
 
+# FastF1 3.4 added pick_drivers() and fastf1.plotting.get_driver_color(), which
+# this app uses. Stop early with a clear message on older installs.
+if not (hasattr(fastf1.plotting, "get_driver_color")
+        and hasattr(fastf1.core.Laps, "pick_drivers")):
+    st.error(
+        f"This app needs FastF1 3.4 or later, but FastF1 {fastf1.__version__} is installed. "
+        "Upgrade it with `pip install -U -r requirements.txt`, then restart the app."
+    )
+    st.stop()
+
 # 2. Setup
 @st.cache_resource
 def setup_f1():
